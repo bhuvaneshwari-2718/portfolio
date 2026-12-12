@@ -20,7 +20,7 @@ const Playground=lazy(()=>import('./pages').then(module=>({default:module.Playgr
 const Resume=lazy(()=>import('./pages').then(module=>({default:module.Resume})))
 const Contact=lazy(()=>import('./pages').then(module=>({default:module.Contact})))
 const NotFound=lazy(()=>import('./pages').then(module=>({default:module.NotFound})))
-const descriptions:Record<string,string>={'/about':'About Bhuvaneshwari M., Java Full Stack Developer.','/skills':'Explore my Java, Spring Boot, React and database toolkit.','/projects':'Explore selected full-stack, AI and responsive web projects.','/experience':'Internship, computer science education and professional training.','/playground':'Try API Guardian, an interactive simulation of retries and idempotency.','/resume':'Professional summary, internship and education.','/contact':'Contact Bhuvaneshwari M. for full-stack development opportunities.'}
+const descriptions:Record<string,string>={'/about':'About Bhuvaneshwari M, Java Full Stack Developer.','/skills':'Explore my Java, Spring Boot, React and database toolkit.','/projects':'Explore selected full-stack, AI and responsive web projects.','/experience':'Internship, computer science education and professional training.','/playground':'Try API Guardian, an interactive simulation of retries and idempotency.','/resume':'Professional summary, internship and education.','/contact':'Contact Bhuvaneshwari M for full-stack development opportunities.'}
 class RouteBoundary extends Component<{children:ReactNode},{failed:boolean}> {
   state={failed:false}
   static getDerivedStateFromError(){return {failed:true}}
@@ -28,7 +28,7 @@ class RouteBoundary extends Component<{children:ReactNode},{failed:boolean}> {
     return this.state.failed ? <div className="loading" role="alert"><p>This page couldn’t load.</p><button className="button outline" onClick={()=>window.location.reload()}>Reload page</button></div> : this.props.children
   }
 }
-function Brand(){return <Link className="brand" to="/" aria-label="BM. — Bhuvaneshwari M. home">BM<span>.</span></Link>}
+function Brand(){return <Link className="brand" to="/" aria-label="BM. — Bhuvaneshwari M home">BM<span>.</span></Link>}
 function App(){
   const [preferences,setPreferences]=usePreferences()
   const [overlay,setOverlay]=useState<'palette'|'settings'|'terminal'|null>(null)

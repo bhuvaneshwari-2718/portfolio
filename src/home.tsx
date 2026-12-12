@@ -6,9 +6,9 @@ import { Guardian } from './playground'
 import { Kicker, ProjectCard, ResumeButton, Socials } from './ui'
 export default function Home({setMode,reduced,sound}:{setMode:(mode:'recruiter'|'explore')=>void;reduced:boolean;sound:boolean}) {
   const overview = [
-    {icon:CodeXml,title:'Languages',desc:'Java, JavaScript, SQL'},
+    {icon:CodeXml,title:'Languages',desc:'Java, TypeScript, SQL'},
     {icon:Box,title:'Frameworks',desc:'Spring Boot, React'},
-    {icon:Database,title:'Databases',desc:'MySQL, MongoDB'},
+    {icon:Database,title:'Databases',desc:'MySQL, Redis, MongoDB'},
     {icon:Wrench,title:'Tools',desc:'Git, Docker, Maven'},
     {icon:Layers3,title:'Web',desc:'HTML, CSS, Tailwind CSS'},
   ]
@@ -22,7 +22,7 @@ export default function Home({setMode,reduced,sound}:{setMode:(mode:'recruiter'|
         <p className="hero-role">{person.role}</p>
         <p className="hero-summary">{person.summary}</p>
         <div className="actions hero-actions"><Link className="button solid" to="/projects">Selected Work <ArrowUpRight size={17}/></Link><ResumeButton/><Socials compact/></div>
-        <p className="techline">JAVA / SPRING BOOT / REACT / MYSQL / MONGODB</p>
+        <p className="techline">JAVA / SPRING BOOT / REACT / MYSQL / KAFKA</p>
       </div>
       <Architecture/>
     </section>
@@ -32,7 +32,7 @@ export default function Home({setMode,reduced,sound}:{setMode:(mode:'recruiter'|
       <article className="mode-card explore-card"><span>MODE — 02</span><div><Box/><div><h2>Explore Mode</h2><p>An interactive engineering environment with systems and playable experiments.</p><button className="button lime" onClick={()=>setMode('explore')}>Enter the experience <ArrowUpRight size={16}/></button></div></div></article>
     </section>
     <section className="selected ruled" aria-labelledby="work-title">
-      <div className="section-top"><Kicker>Selected Work / 01 — 04</Kicker><Link className="section-link" to="/projects"><ArrowDownRight size={16}/> Engineering projects</Link></div>
+      <div className="section-top"><Kicker>Selected Work / 01 — 0{projects.length}</Kicker><Link className="section-link" to="/projects"><ArrowDownRight size={16}/> Engineering projects</Link></div>
       <h2 id="work-title">Built with purpose.</h2>
       <div className="project-grid">{projects.map((project,index)=><ProjectCard key={project.id} project={project} index={index}/>)}</div>
     </section>
@@ -40,7 +40,7 @@ export default function Home({setMode,reduced,sound}:{setMode:(mode:'recruiter'|
       <div className="section-note"><Kicker>Skills overview</Kicker><p>A practical toolkit for designing, building and deploying full-stack applications.</p></div>
       <div className="skill-overview">{overview.map(({icon:Icon,title,desc})=><Link to="/skills" key={title}><Icon/><strong>{title}</strong><span>{desc}</span></Link>)}</div>
     </section>
-    <section className="strip ruled" aria-label="System architecture"><div className="section-note"><Kicker>System architecture</Kicker><p>How a request travels through the interface, backend and data layers.</p></div><Flow nodes={['Client (React)','Spring Boot API','MySQL / MongoDB','Event Logs']}/></section>
+    <section className="strip ruled" aria-label="System architecture"><div className="section-note"><Kicker>System architecture</Kicker><p>How an order reaches the Fulvoryn event stream.</p></div><Flow nodes={projects[0].flow}/></section>
     <section className="strip ruled" aria-label="Engineering playground">
       <div className="section-note"><Kicker>Engineering playground</Kicker><h2>API Guardian</h2><p>Simulate API retries and see how idempotency prevents duplicate orders.</p><Link className="button outline" to="/playground" aria-label="Open API Guardian"><CodeXml size={18}/></Link></div>
       <Guardian compact reduced={reduced} sound={sound}/>

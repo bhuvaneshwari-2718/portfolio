@@ -1,10 +1,12 @@
+import {createHash} from 'node:crypto'
+import {readFileSync} from 'node:fs'
 import {test,expect} from '@playwright/test'
 
 test('all primary routes and project cases render directly',async({page})=>{
   const routes = [
     ['/','Engineering'],['/about','The engineer'],['/skills','My tech stack'],['/projects','Projects that solve'],
     ['/experience','My journey'],['/playground','API Guardian'],['/resume','Resume'],['/contact','Let’s build something together'],
-    ['/projects/retriova','Retriova'],['/projects/ai-rep','AI-REP'],['/projects/anantivo-studio','Anantivo Studio'],['/projects/consequenceai','ConsequenceAI'],
+    ['/projects/fulvoryn','Fulvoryn'],['/projects/retriova','Retriova'],['/projects/ai-rep','AI-REP'],['/projects/anantivo-studio','Anantivo Studio'],['/projects/consequenceai','ConsequenceAI'],
   ]
   for(const [route,heading] of routes){
     await page.goto(route)
@@ -64,6 +66,9 @@ test('keyboard palette, terminal history and preferences',async({page})=>{
   await expect(page).toHaveURL(/tech=PostgreSQL/)
   await page.getByRole('button',{name:'Developer terminal',exact:true}).click()
   const command=page.getByRole('textbox',{name:'Terminal command'})
+  await command.fill('fulvoryn')
+  await command.press('Enter')
+  await expect(page.getByRole('log').getByRole('link')).toHaveAttribute('href','/projects/fulvoryn')
   await command.fill('education')
   await command.press('Enter')
   await expect(page.getByRole('log')).toContainText('Sathyabama')
@@ -119,25 +124,34 @@ test('WebGL core loads with available acceleration and switches destinations',as
 })
 
 test('the public resume loads and downloads as a PDF', async ({page, request}) => {
-  const response = await request.get('/resume.pdf')
+  const pdf = readFileSync('public/resume.pdf')
+  const url = '/resume.pdf?v='+createHash('sha256').update(pdf).digest('hex').slice(0,12)
+  const response = await request.get(url)
+  expect((await response.body()).equals(pdf)).toBe(true)
   expect(response.ok()).toBe(true)
   expect(response.headers()['content-type']).toContain('application/pdf')
   expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-')
   await page.goto('/resume')
-  await expect(page.getByTitle('Resume PDF preview')).toHaveAttribute('src', '/resume.pdf#toolbar=0&navpanes=0&view=FitH')
-  await expect(page.getByRole('link', {name:'Open PDF'})).toHaveAttribute('href', '/resume.pdf')
+  await expect(page.getByTitle('Resume PDF preview')).toHaveAttribute('src', url+'#toolbar=0&navpanes=0&view=FitH')
+  await expect(page.getByRole('link', {name:'Open PDF'})).toHaveAttribute('href', url)
+  const popup = page.waitForEvent('popup')
+  await page.getByRole('link',{name:'Open PDF'}).click()
+  await (await popup).waitForURL('**'+url)
   const download = page.waitForEvent('download')
   await page.getByRole('link', {name:'Download PDF'}).click()
+  expect(readFileSync(await (await download).path()).equals(pdf)).toBe(true)
   expect((await download).suggestedFilename()).toBe('resume.pdf')
 })
 
 test('project case studies show genuine screenshots and link the verified repositories', async ({page}) => {
   const projects = [
-    ['retriova','Retriova',2], ['ai-rep','AI-REP',1],
+    ['fulvoryn','Fulvoryn',6], ['retriova','Retriova',2], ['ai-rep','AI-REP',1],
     ['anantivo-studio','anantivo-portfolio',2], ['consequenceai','ConsequenceAI',2],
   ] as const
   await page.goto('/projects')
   await expect(page.locator('.listing .project-card').first()).toContainText('FLAGSHIP PROJECT')
+  await expect(page.locator('.demo-cover')).toHaveAttribute('href','https://bhuvaneshwari-2718.github.io/Fulvoryn/')
+  await expect(page.locator('.listing h3')).toHaveText(['Fulvoryn','Retriova','AI-REP','ConsequenceAI','Anantivo Studio'])
   for (const [slug, repository, screenshotCount] of projects) {
     await page.goto('/projects/'+slug)
     await expect(page.getByRole('link',{name:'View on GitHub'})).toHaveAttribute('href','https://github.com/bhuvaneshwari-2718/'+repository)
@@ -148,4 +162,14 @@ test('project case studies show genuine screenshots and link the verified reposi
       await expect.poll(()=>screenshot.evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0)
     }
   }
+})
+
+test('featured demos and retry simulation stay with their projects', async ({page})=>{
+  await page.goto('/projects/fulvoryn')
+  const demo='https://bhuvaneshwari-2718.github.io/Fulvoryn/'
+  await expect(page.getByRole('link',{name:/Watch Demo/})).toHaveAttribute('href',demo)
+  await expect(page.locator('.walkthrough a')).toHaveAttribute('href',demo)
+  await page.goto('/projects/retriova')
+  await expect(page.getByRole('link',{name:/Watch Demo/})).toHaveAttribute('href','https://github.com/bhuvaneshwari-2718/Retriova/blob/main/docs/demo/retriova-demo.mp4')
+  await expect(page.getByRole('link',{name:/Try the retry simulation/})).toHaveAttribute('href','/playground')
 })

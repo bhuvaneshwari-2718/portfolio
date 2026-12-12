@@ -32,4 +32,4 @@ The Playwright suite runs against the production build. To use an existing brows
 
 ## Resume and project updates
 
-The resume page previews and downloads the public copy at `public/resume.pdf`. Replace that file to update the resume and rebuild. The supplied resume’s phone number was redacted for this public copy. Check future versions for private contact information. Set `VITE_RESUME_URL` if publishing at a different URL, or set it to an empty value to hide the PDF while keeping the summary.
+The resume page previews and downloads the public copy at `public/resume.pdf`. After replacing the PDF, set the version in `src/content.ts` to the first 12 characters of its SHA-256 digest and rebuild. The browser test checks both the version and downloaded bytes. The supplied resume’s phone number was redacted for this public copy. Check future versions for private contact information. Set `VITE_RESUME_URL` if publishing at a different URL, or set it to an empty value to hide the PDF while keeping the summary.

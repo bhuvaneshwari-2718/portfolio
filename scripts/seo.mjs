@@ -4,28 +4,29 @@ import { loadEnv } from 'vite'
 const { SITE_URL } = { ...loadEnv('production', process.cwd(), ''), ...process.env }
 const pages = {
   '/': '', '/about': 'About', '/skills': 'Skills', '/projects': 'Projects',
-  '/projects/retriova': 'Retriova', '/projects/ai-rep': 'AI-REP',
+  '/projects/fulvoryn': 'Fulvoryn', '/projects/retriova': 'Retriova', '/projects/ai-rep': 'AI-REP',
   '/projects/anantivo-studio': 'Anantivo Studio', '/projects/consequenceai': 'ConsequenceAI',
   '/experience': 'Experience', '/playground': 'API Guardian', '/resume': 'Resume', '/contact': 'Contact',
 }
 const descriptions = {
-  '/about': 'Meet Bhuvaneshwari M., a Java Full Stack Developer in Chennai.',
+  '/about': 'Meet Bhuvaneshwari M, a Java Full Stack Developer in Chennai.',
   '/skills': 'Explore Java, Spring Boot, React and database technologies used across the portfolio.',
-  '/projects': 'Four projects covering API retry behavior, AI workflows and responsive interfaces.',
+  '/projects/fulvoryn': 'Multi-warehouse commerce, inventory reservations and Kafka order events with Java and React.',
+  '/projects': 'Five projects covering fulfilment, API retry behavior, AI workflows and responsive interfaces.',
   '/projects/retriova': 'API failure simulation and recovery testing with Spring Boot, React, MySQL and MongoDB.',
   '/projects/ai-rep': 'Pharma-doctor workflows with role-specific dashboards and document retrieval.',
   '/projects/anantivo-studio': 'Responsive website concepts for healthcare, interior design, education and local businesses.',
   '/projects/consequenceai': 'A web app for interpreting scenarios and generating structured consequence analyses.',
   '/experience': 'Full-stack internship, computer science education and professional training.',
   '/playground': 'Run a client-side API retry simulation and compare unsafe and idempotent requests.',
-  '/resume': 'Bhuvaneshwari M.’s professional summary, internship and education.',
-  '/contact': 'Contact Bhuvaneshwari M. about full-stack development opportunities.',
+  '/resume': 'Bhuvaneshwari M’s professional summary, internship and education.',
+  '/contact': 'Contact Bhuvaneshwari M about full-stack development opportunities.',
 }
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const index = await readFile('dist/index.html', 'utf8')
 const origin = SITE_URL ? new URL(SITE_URL).origin : null
 for (const [path, label] of Object.entries(pages)) {
-  const title = escape((label ? label + ' | ' : '') + 'Bhuvaneshwari M. — Java Full Stack Developer')
+  const title = escape((label ? label + ' | ' : '') + 'Bhuvaneshwari M — Java Full Stack Developer')
   const description = descriptions[path]
   let html = index.replace(/<title>[^<]*<\/title>/, '<title>' + title + '</title>')
     .replace(/(property="og:title" content=")[^"]*/, '$1' + title)

@@ -17,10 +17,14 @@ export function Socials({compact=false}:{compact?:boolean}) {
 }
 export function ProjectCard({project,index}:{project:typeof projects[number];index:number}) {
   return <article className={'project-card '+(index===0?'flagship':'')}><Link to={'/projects/'+project.id}>
-    <span className="project-index">0{index+1}{index===0?' — FLAGSHIP PROJECT':''}</span>
+    <span className="project-index">0{index+1}{index===0?' — FLAGSHIP PROJECT':index===1?' — FEATURED':''}</span>
     <h3>{project.name} <ArrowUpRight size={18}/></h3><p>{project.title}</p>
-    <ProjectArt index={index}/><Tags items={project.tags.slice(0,4)}/>
-  </Link></article>
+    {project.id!=='fulvoryn' && <ProjectArt id={project.id}/>}
+    <Tags items={project.tags.slice(0,4)}/>
+  </Link>
+  {project.id==='fulvoryn' && <a className="demo-cover" href={project.demo} target="_blank" rel="noreferrer">
+    <img className="flagship-cover" src="/projects/fulvoryn-demo-thumbnail.jpg" alt="Watch the Fulvoryn demo"/>
+  </a>}</article>
 }
 export function PageHeader({label,title,children}:{label:string;title:string;children?:React.ReactNode}) {
   return <header className="page-heading"><Kicker>{label}</Kicker><h1>{title}</h1>{children&&<p className="lede">{children}</p>}</header>

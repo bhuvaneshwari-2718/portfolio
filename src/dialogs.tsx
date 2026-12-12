@@ -32,7 +32,7 @@ export function Settings({preferences,update,close}:{preferences:Preferences;upd
   return <Dialog title="Preferences" onClose={close}><div className="settings"><fieldset><legend>Experience</legend>{(['recruiter','explore'] as const).map(mode=><label className="check" key={mode}><input type="radio" name="experience" checked={preferences.mode===mode} onChange={()=>update({...preferences,mode})}/>{mode==='recruiter'?'Recruiter':'Explore'} Mode</label>)}</fieldset>
     <label className="check"><input type="checkbox" checked={preferences.reduced} onChange={event=>update({...preferences,reduced:event.target.checked})}/> Reduced motion</label><label className="check"><input type="checkbox" checked={preferences.sound} onChange={event=>update({...preferences,sound:event.target.checked})}/> Simulation sounds</label><p>Use Tab to move between controls and Ctrl+K or Cmd+K to open the command palette.</p><button className="button outline" onClick={()=>update(defaults())}>Reset preferences</button></div></Dialog>
 }
-const commands=['help','about','skills','projects','experience','education','resume','contact','explore','recruiter','clear'] as const
+const commands=['help','about','skills','projects',...projects.map(project=>project.id),'experience','education','resume','contact','explore','recruiter','clear'] as const
 type TerminalCommand=typeof commands[number]
 const mappedPages:Partial<Record<TerminalCommand,string>>=Object.fromEntries(pages.filter(([label])=>label!=='Home').map(([label,url])=>[label.toLowerCase(),url]))
 export function Terminal({close,updateMode}:{close:()=>void;updateMode:(mode:'explore'|'recruiter')=>void}) {
@@ -43,7 +43,9 @@ export function Terminal({close,updateMode}:{close:()=>void;updateMode:(mode:'ex
   function execute(value:string){
     const command=value.trim().toLowerCase() as TerminalCommand
     if(!command)return
+    const project=projects.find(item=>item.id===command)
     const summaries:Partial<Record<TerminalCommand,ReactNode>>={
+      ...(project?{[command]:project.title}:{}),
       help:commands.join(' · '),about:person.summary,skills:skills.join(' · '),projects:projects.map(project=>project.name).join(' · '),
       experience:career[0].title+' — '+career[0].place+' · '+career[0].dates,
       education:career[1].title+' — '+career[1].place+' · '+career[1].dates,
@@ -51,7 +53,7 @@ export function Terminal({close,updateMode}:{close:()=>void;updateMode:(mode:'ex
       contact:<a href={'mailto:'+person.email}>{person.email}</a>,
       explore:'Explore Mode enabled.',recruiter:'Recruiter Mode enabled.',
     }
-    const page=mappedPages[command] || (command==='education'?'/experience':undefined)
+    const page=project?'/projects/'+project.id:mappedPages[command] || (command==='education'?'/experience':undefined)
     if(command==='explore'||command==='recruiter')updateMode(command)
     setEntries(previous=>command==='clear'?[]:[...previous,{command,output:<>{Object.hasOwn(summaries,command)?summaries[command]:<>Unknown command. Try <code>help</code>.</>}{page&&<> <Link to={page} onClick={close}>Open page ↗</Link></>}</>}])
     setHistory([...history,command]);setPosition(history.length+1);setInput('')
